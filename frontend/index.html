@@ -3,6 +3,7 @@
   <head>
     <script>
       if (location.hash.includes("tgWebAppVersion=")) {
+        window.leadflowLaunch = new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
         const sdk = document.createElement("script");
         sdk.src = "https://telegram.org/js/telegram-web-app.js?65";
         sdk.onload = () => {

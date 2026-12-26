@@ -1,5 +1,8 @@
 export const demo = import.meta.env.VITE_MODE !== "api";
-let launch = new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
+const telegramWindow = window as Window & { leadflowLaunch?: string | null };
+let launch = telegramWindow.leadflowLaunch ?? new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
+delete telegramWindow.leadflowLaunch;
+export const oldTelegramDemo = demo && (launch !== null || location.hash.includes("tgWebAppVersion=") || !!(window as any).Telegram?.WebApp?.initData);
 export const stages = [
   "Новая",
   "В работе",

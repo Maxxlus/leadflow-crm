@@ -31,6 +31,7 @@ import "./style.css";
 import { Charts, colors } from "./charts";
 import {
   demo,
+  oldTelegramDemo,
   request,
   load,
   mutate,
@@ -130,8 +131,15 @@ function App() {
   }, []);
   useEffect(() => {
     if (!demo && data && !busy) {
-      const t = setInterval(refresh, 15000);
-      return () => clearInterval(t);
+      const activeRefresh = () => {
+        if (document.visibilityState === "visible") void refresh();
+      };
+      document.addEventListener("visibilitychange", activeRefresh);
+      const t = setInterval(activeRefresh, 15000);
+      return () => {
+        clearInterval(t);
+        document.removeEventListener("visibilitychange", activeRefresh);
+      };
     }
   }, [!!data, busy]);
   async function save(path: string, body: any, method = "PUT", close = false) {
@@ -239,6 +247,7 @@ function App() {
     open("");
     location.hash = hashes[i];
     if (i === 0 && !period) range(7);
+    if (!demo && (i === 1 || i === 2) && f === -1) range(0);
   }
   const patch = (id: number, body: object) =>
     save("leads/" + id, body, "PATCH");
@@ -934,5 +943,19 @@ function App() {
     );
   }
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function OutdatedButton() {
+  return <div className="login">
+    <section className="max-w-sm mx-4">
+      <Logo/>
+      <h2>Эта кнопка устарела</h2>
+      <p className="my-4">Вернитесь в чат и отправьте /start, чтобы открыть новое меню.</p>
+      <button className="primary" onClick={()=>{
+        const tg=(window as any).Telegram?.WebApp;
+        if(tg) tg.close();
+        else location.href="https://t.me/LeadFlowMaxim_bot";
+      }}>Вернуться в бот</button>
+    </section>
+  </div>
+}
+createRoot(document.getElementById("root")!).render(oldTelegramDemo ? <OutdatedButton/> : <App />);
 
